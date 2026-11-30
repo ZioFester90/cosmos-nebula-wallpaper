@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!--
+  The app icon, drawn with CSS and taken as a screenshot by tools/make-art.ps1:
+  ?v=large (256 px and up: with an outer shadow) or ?v=small (16 to 48 px: tighter,
+  no outer shadow, a stronger star so it reads next to the clock).
+-->
+<style>
+  html, body { margin: 0; width: 1024px; height: 1024px; background: transparent; overflow: hidden; }
+  .tile {
+    position: absolute;
+    overflow: hidden;
+    background: #05060f url(../assets/icon.png) 42% 72% / 165% auto no-repeat;
+  }
+  .large .tile { left: 80px; top: 64px; width: 864px; height: 864px; border-radius: 196px;
+    box-shadow: 0 28px 48px rgba(0, 0, 0, .55), 0 6px 12px rgba(0, 0, 0, .35); }
+  .small .tile { left: 24px; top: 24px; width: 976px; height: 976px; border-radius: 220px; }
+  /* the gas a little livelier than the wallpaper's */
+  .gas { position: absolute; inset: 0; background: inherit; filter: saturate(1.35) brightness(1.3) contrast(1.05); }
+  /* a bright star in the middle, with four soft spikes */
+  .star { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  .glow { position: absolute; left: -210px; top: -210px; width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.95) 0, rgba(200,215,255,.55) 9%, rgba(170,190,255,.18) 30%, rgba(160,180,255,0) 70%); }
+  .spike { position: absolute; background: radial-gradient(ellipse at center, rgba(255,255,255,.95) 0, rgba(220,230,255,.45) 30%, rgba(190,205,255,0) 70%); }
+  .h { left: -400px; top: -14px; width: 800px; height: 28px; }
+  .v { left: -14px; top: -400px; width: 28px; height: 800px; }
+  .core { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 40px 18px rgba(255,255,255,.7); }
+  .small .glow { transform: scale(1.35); }
+  .small .h { transform: scaleY(1.9); }
+  .small .v { transform: scaleX(1.9); }
+  .small .core { transform: scale(1.6); }
+  /* glass: light from the top, a darker foot, a fine bright edge */
+  .shine { position: absolute; inset: 0; border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.04) 34%, rgba(255,255,255,0) 50%, rgba(0,0,0,.26) 100%);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.28), inset 0 -26px 60px rgba(0,0,0,.45), inset 0 0 0 3px rgba(255,255,255,.12); }
+</style>
+</head>
+<body>
+<div class="tile">
+  <div class="gas"></div>
+  <div class="star"><div class="glow"></div><div class="spike h"></div><div class="spike v"></div><div class="core"></div></div>
+  <div class="shine"></div>
+</div>
+<script>
+  document.body.className = new URLSearchParams(location.search).get('v') === 'small' ? 'small' : 'large'
+</script>
+</body>
+</html>
