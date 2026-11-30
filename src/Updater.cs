@@ -132,11 +132,22 @@ namespace CosmosWallpaper
             Process.Start(new ProcessStartInfo(self, "--updated") { UseShellExecute = false });
         }
 
-        // After an update: the old exe and the download go.
+        // After an update: the old exe and the download go. The old version may still be
+        // closing (its exe can't be deleted while it runs), so it is tried every second for
+        // half a minute, off the interface thread. At any other start it finds nothing.
         public static void CleanUp()
         {
-            try { File.Delete(Path.Combine(Paths.AppDir, "CosmosWallpaper.exe.old")); } catch (Exception) { }
-            try { Directory.Delete(Path.Combine(Path.GetTempPath(), "CosmosWallpaper-update"), true); } catch (Exception) { }
+            string old = Path.Combine(Paths.AppDir, "CosmosWallpaper.exe.old");
+            string download = Path.Combine(Path.GetTempPath(), "CosmosWallpaper-update");
+            new System.Threading.Thread(() =>
+            {
+                for (int i = 0; i < 30 && (File.Exists(old) || Directory.Exists(download)); i++)
+                {
+                    if (i > 0) System.Threading.Thread.Sleep(1000);
+                    try { if (File.Exists(old)) File.Delete(old); } catch (Exception) { }
+                    try { if (Directory.Exists(download)) Directory.Delete(download, true); } catch (Exception) { }
+                }
+            }) { IsBackground = true }.Start();
         }
     }
 }

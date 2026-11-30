@@ -64,7 +64,7 @@ namespace CosmosWallpaper
                     if (EventWaitHandle.TryOpenExisting(ShowName, out show)) { show.Set(); show.Dispose(); }
                     return;
                 }
-                if (updated) Updater.CleanUp();
+                Updater.CleanUp();
                 using (var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowName))
                 {
                     Application.Run(new TrayApp(showEvent, firstRun, updated));
