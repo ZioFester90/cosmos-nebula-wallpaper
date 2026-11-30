@@ -15,8 +15,8 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Cosmos Wallpaper")]
 [assembly: AssemblyDescription("A living deep-space desktop wallpaper")]
 [assembly: AssemblyCopyright("MIT License")]
-[assembly: AssemblyVersion("1.0.0")]
-[assembly: AssemblyFileVersion("1.0.0")]
+[assembly: AssemblyVersion("1.0.1")]
+[assembly: AssemblyFileVersion("1.0.1")]
 
 namespace CosmosWallpaper
 {
@@ -166,12 +166,18 @@ namespace CosmosWallpaper
         {
             using (var key = Registry.CurrentUser.CreateSubKey(RunKey)) key.DeleteValue(RunName, false);
             foreach (var link in new[] { StartMenuLink, DesktopLink }) { try { if (File.Exists(link)) File.Delete(link); } catch (Exception) { } }
-            // the app's own folders go once it has quit
-            string script = "/c timeout /t 3 /nobreak >nul & rmdir /s /q \"" + Paths.InstallDir + "\" & rmdir /s /q \"" + Paths.DataDir + "\"";
+            // The app's own folders go once it has quit and Edge has let go of its profile:
+            // tried every second for half a minute, until both are gone. (Not "timeout",
+            // which doesn't wait at all in a cmd with no window; and not from inside the
+            // app's folder, which a cmd standing in it couldn't remove.)
+            string a = "\"" + Paths.InstallDir + "\"", b = "\"" + Paths.DataDir + "\"";
+            string script = "/c for /l %i in (1,1,30) do (ping -n 2 127.0.0.1 >nul & rmdir /s /q " + a + " 2>nul & rmdir /s /q " + b +
+                " 2>nul & if not exist " + a + " if not exist " + b + " exit)";
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", script)
             {
                 CreateNoWindow = true,
                 UseShellExecute = false,
+                WorkingDirectory = Path.GetTempPath(),
             });
         }
     }
@@ -241,7 +247,7 @@ namespace CosmosWallpaper
 
             if (updated)
             {
-                icon.ShowBalloonTip(5000, "Cosmos Wallpaper", "Updated to " + Updater.Current + ".", ToolTipIcon.Info);
+                icon.ShowBalloonTip(5000, "Cosmos Wallpaper", "Updated to " + Updater.Current.ToString(3) + ".", ToolTipIcon.Info);
             }
             if (firstRun)
             {
