@@ -173,7 +173,7 @@ and its `.sha256`.
 | `src\Updater.cs` | Updates from GitHub Releases |
 | `src\SettingsWindow.xaml`, `src\SettingsWindow.cs` | The settings window (WPF) |
 | `src\Setup.cs` | Setup, and taking over from a copy already installed |
-| `src\Lemi.cs`, `src\LemiWindow.xaml`, `src\LemiWindow.cs` | Lemì, drawn in vectors with its animations, and the window it talks from |
+| `src\Lemi.cs`, `src\LemiWindow.xaml`, `src\LemiWindow.cs` | Lemì, drawn in vectors with its animations (not under the MIT License, see [LEMI.md](LEMI.md)), and the window it talks from |
 | `src\Settings.cs` | Settings, paths, the log |
 | `sky\` | The sky itself: `index.html`, `sky.js` (WebGL2), `planet.svg` |
 | `tools\make-art.ps1` | Draws the pictures in `assets\` from the sky itself: the icon, the banner, the animated preview, and the sky put on the screens of the desk pictures (the desks are AI-generated pictures with green screens; the skies on them are the real thing) |
@@ -181,4 +181,7 @@ and its `.sha256`.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+The code is under the MIT License, see [LICENSE](LICENSE).
+
+The Lemì character is not covered by it: its name, look and animations are all rights
+reserved. See [LEMI.md](LEMI.md).

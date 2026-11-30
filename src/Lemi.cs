@@ -1,3 +1,7 @@
+// NOT UNDER THE MIT LICENSE that covers the rest of this repository. The Lemì character
+// (its name, its look and its animations, as drawn here) is © 2026 ZioFester90, all
+// rights reserved: see LEMI.md.
+//
 // Lemì, the little companion who signs our releases: a small square device with a leaf,
 // drawn in vectors after its original front view (in that drawing's 512-unit coordinates)
 // and moving as it always does: the pixel eyes blink every five seconds, six dots go
