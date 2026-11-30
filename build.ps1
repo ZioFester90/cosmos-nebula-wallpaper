@@ -59,9 +59,10 @@ $references = 'System.dll', 'System.Core.dll', 'System.Drawing.dll', 'System.Win
     'System.Management.dll', 'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll', 'Microsoft.CSharp.dll',
     'System.Xaml.dll', 'WindowsBase.dll', 'PresentationCore.dll', 'PresentationFramework.dll', 'WindowsFormsIntegration.dll'
 $sources = Get-ChildItem (Join-Path $root 'src') -Filter *.cs | ForEach-Object { $_.FullName }
-$xaml = Join-Path $root 'src\SettingsWindow.xaml'
+# the windows' looks go inside the exe, each as CosmosWallpaper.<name>.xaml
+$xaml = Get-ChildItem (Join-Path $root 'src') -Filter *.xaml | ForEach-Object { "/resource:$($_.FullName),CosmosWallpaper.$($_.Name)" }
 & $csc /nologo /target:winexe /optimize+ /platform:anycpu "/out:$(Join-Path $app 'CosmosWallpaper.exe')" "/win32icon:$ico" `
-    "/lib:$wpf" ($references | ForEach-Object { "/reference:$_" }) "/resource:$xaml,CosmosWallpaper.SettingsWindow.xaml" $sources
+    "/lib:$wpf" ($references | ForEach-Object { "/reference:$_" }) $xaml $sources
 if ($LASTEXITCODE -ne 0) { throw 'the app did not compile' }
 
 # The sky, beside it, with the pictures the settings window shows.

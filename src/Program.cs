@@ -1,7 +1,7 @@
 // Cosmos Wallpaper: a living deep-space desktop wallpaper for Windows. This is the app:
-// it installs itself for the current user, sits in the notification area next to the
-// clock, keeps the live sky running (Sky), makes the still wallpaper (Still), takes the
-// settings (SettingsForm) and updates itself from GitHub (Updater).
+// it installs itself for the current user (Setup, with Lemì), sits in the notification
+// area next to the clock, keeps the live sky running (Sky), makes the still wallpaper
+// (Still), takes the settings (SettingsWindow) and updates itself from GitHub (Updater).
 using System;
 using System.Drawing;
 using System.IO;
@@ -15,15 +15,18 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("Cosmos Wallpaper")]
 [assembly: AssemblyDescription("A living deep-space desktop wallpaper")]
 [assembly: AssemblyCopyright("MIT License")]
-[assembly: AssemblyVersion("1.0.1")]
-[assembly: AssemblyFileVersion("1.0.1")]
+[assembly: AssemblyVersion("1.1.0")]
+[assembly: AssemblyFileVersion("1.1.0")]
 
 namespace CosmosWallpaper
 {
     static class Program
     {
         const string MutexName = "Local\\CosmosWallpaperApp";
-        const string ShowName = "Local\\CosmosWallpaperShowSettings";
+        // set by a second start, to show the settings of the one running
+        public const string ShowName = "Local\\CosmosWallpaperShowSettings";
+        // set by setup, to have the running one quit before it's replaced
+        public const string QuitName = "Local\\CosmosWallpaperQuit";
 
         [STAThread]
         static void Main(string[] args)
@@ -34,17 +37,27 @@ namespace CosmosWallpaper
 
             bool updated = args.Contains("--updated");
             bool firstRun = args.Contains("--first-run");
+            bool fromSetup = args.Contains("--from-setup");
 
-            // Started from anywhere but its own folder (a download): install, start that copy.
+            // Started from anywhere but its own folder (a download): setup, with Lemì; or,
+            // with --silent, straight in with no window, as before.
             if (!updated && !Installer.RunningInstalled())
             {
                 try
                 {
-                    Installer.Install();
-                    System.Diagnostics.Process.Start(Paths.InstalledExe, "--first-run");
+                    if (args.Contains("--silent"))
+                    {
+                        Installer.Install();
+                        System.Diagnostics.Process.Start(Paths.InstalledExe, "--first-run");
+                    }
+                    else
+                    {
+                        Setup.Run();
+                    }
                 }
                 catch (Exception e)
                 {
+                    Log.Write("setup: " + e.Message);
                     MessageBox.Show("Cosmos Wallpaper could not install itself:\n" + e.Message, "Cosmos Wallpaper",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
@@ -52,11 +65,11 @@ namespace CosmosWallpaper
             }
 
             // One at a time: a second start (the desktop icon, the Start menu) opens the
-            // settings of the one running. After an update, wait for the old one to go.
+            // settings of the one running. After an update or setup, wait for the old one to go.
             bool mine;
             using (var mutex = new Mutex(false, MutexName))
             {
-                try { mine = mutex.WaitOne(updated || firstRun ? 15000 : 0); }
+                try { mine = mutex.WaitOne(updated || firstRun || fromSetup ? 15000 : 0); }
                 catch (AbandonedMutexException) { mine = true; }
                 if (!mine)
                 {
@@ -194,6 +207,7 @@ namespace CosmosWallpaper
         Settings settings;
         SettingsWindow form;
         DateTime nextUpdateCheck;
+        EventWaitHandle quitEvent;
 
         public TrayApp(EventWaitHandle showEvent, bool firstRun, bool updated)
         {
@@ -242,6 +256,13 @@ namespace CosmosWallpaper
                 }
             }) { IsBackground = true };
             waiter.Start();
+            // Setup, installing a new copy over this one, asks it to quit.
+            quitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, Program.QuitName);
+            new Thread(() =>
+            {
+                quitEvent.WaitOne();
+                try { ui.BeginInvoke(new Action(Quit)); } catch (Exception) { }
+            }) { IsBackground = true }.Start();
 
             nextUpdateCheck = DateTime.Now.AddMinutes(1);
 
@@ -398,11 +419,17 @@ namespace CosmosWallpaper
             work.Start();
         }
 
-        public void UninstallAndQuit()
+        // The sky stops and everything goes, off the interface thread so Lemì keeps moving
+        // meanwhile; then afterRemoving is called (from that thread) with what quits the app.
+        public void UninstallAndQuit(Action<Action> afterRemoving)
         {
-            sky.Stop();
-            Installer.Uninstall();
-            Exit(false);
+            timer.Stop();
+            new Thread(() =>
+            {
+                try { sky.Stop(); } catch (Exception) { }
+                try { Installer.Uninstall(); } catch (Exception e) { Log.Write("uninstall: " + e.Message); }
+                afterRemoving(() => Exit(false));
+            }) { IsBackground = true }.Start();
         }
 
         void Quit()

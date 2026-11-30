@@ -179,14 +179,31 @@ namespace CosmosWallpaper
             if (!any) Find<RadioButton>(names[names.Length - 1]).IsChecked = true;
         }
 
+        // Lemì asks first; then it works while everything goes, and says goodbye.
         void Uninstall()
         {
-            var answer = MessageBox.Show(window,
-                "Remove Cosmos Wallpaper from this PC?\n\nThe still wallpaper stays as your wallpaper; change it in Windows' settings if you like.",
-                "Cosmos Wallpaper", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (answer != MessageBoxResult.Yes) return;
-            window.Hide();
-            app.UninstallAndQuit();
+            var w = new LemiWindow();
+            w.Lemi.Shell = LemiShell.Stellar;
+            bool busy = false;
+            w.OnClose = () => { if (!busy) w.Window.Close(); };
+            w.Page(LemiFace.Attention,
+                "Remove Cosmos Wallpaper from this PC? The app, its settings and its shortcuts go. The still wallpaper stays as your wallpaper; you can change it in Windows' settings.",
+                "Uninstall");
+            w.Button("Keep it", "Action", () => w.Window.Close());
+            w.Button("Uninstall", "Danger", () =>
+            {
+                busy = true;
+                window.Hide();
+                w.Page(LemiFace.Working, "Removing everything…", "Uninstall");
+                app.UninstallAndQuit(exit => w.Window.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    w.Page(LemiFace.Idle, "Done. Thanks for having me on your desktop. Bye!", "Uninstall");
+                    var bye = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.2) };
+                    bye.Tick += (s, e) => { bye.Stop(); w.Window.Close(); exit(); };
+                    bye.Start();
+                })));
+            });
+            w.Window.ShowDialog();
         }
     }
 }

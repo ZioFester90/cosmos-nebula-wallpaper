@@ -17,7 +17,7 @@ namespace CosmosWallpaper
 {
     public sealed class Sky
     {
-        const string Prefix = "Cosmos Wallpaper ";
+        public const string Prefix = "Cosmos Wallpaper ";
 
         Settings settings;
         DateTime? launched;
@@ -234,6 +234,17 @@ namespace CosmosWallpaper
         // Closes the sky and anything of its Edge profile still running.
         public void Stop()
         {
+            StopAll();
+            launched = null;
+            layoutOf = null;
+            monitorsOf = null;
+            skyOpen = false;
+            Status = "stopped";
+        }
+
+        // The same for any copy of the app, this one or not (setup uses it to take over).
+        public static void StopAll()
+        {
             var windows = Native.FindWindows(Prefix.Trim(), Native.FindWorker());
             foreach (var w in windows) Native.Close(w);
             if (windows.Count > 0) Thread.Sleep(2500);
@@ -253,11 +264,16 @@ namespace CosmosWallpaper
             }
             catch (Exception) { }
             Native.Repaint();
-            launched = null;
-            layoutOf = null;
-            monitorsOf = null;
-            skyOpen = false;
-            Status = "stopped";
+        }
+
+        // Whether a sky has drawn its first frame (its window says so in its title).
+        public static bool Drawn()
+        {
+            foreach (var w in Native.FindWindows(Prefix.Trim(), Native.FindWorker()))
+            {
+                if (Native.TitleOf(w).Contains("drawn")) return true;
+            }
+            return false;
         }
     }
 }

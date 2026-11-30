@@ -31,7 +31,11 @@ The first time, Windows may show *"Windows protected your PC"*. It does that for
 not signed with a paid certificate. Choose **More info**, then **Run anyway**. If you'd
 rather not, [build it yourself](#build-it-yourself) from this repository.
 
-On its first start it installs itself for your user only, with no admin needed:
+<p align="center"><img src="assets/setup.png" width="560" alt="Setup, with Lemì"></p>
+
+Lemì, the little companion who signs our releases, walks you through setup: two choices
+(an icon on the desktop, starting with Windows) and a few seconds of work. It installs
+the app for your user only, with no admin needed:
 
 - the app goes to `%LOCALAPPDATA%\Programs\Cosmos Wallpaper`, so it can update itself;
 - it adds an icon on the desktop and **Cosmos Wallpaper** in the Start menu;
@@ -40,7 +44,9 @@ On its first start it installs itself for your user only, with no admin needed:
   `Pictures\Cosmos Wallpaper`. From sign-in until the live sky starts, the stars are
   already there and only the nebula fades in.
 
-You can delete the downloaded folder afterwards.
+You can delete the downloaded folder afterwards. Running a newer download over an
+installed copy updates it and keeps your settings. To install with no window at all,
+run `CosmosWallpaper.exe --silent`.
 
 ## Using it
 
@@ -142,8 +148,8 @@ Nothing is collected or sent, apart from the update check above.
 
 ## Uninstall
 
-Settings > **Uninstall...** removes the app, its data, the shortcuts and the start with
-Windows. The still wallpaper stays as your wallpaper until you pick another in Windows'
+Settings > **Uninstall...**: Lemì asks first, then removes the app, its data, the
+shortcuts and the start with Windows. The still wallpaper stays as your wallpaper until you pick another in Windows'
 settings.
 
 ## Build it yourself
@@ -166,6 +172,8 @@ and its `.sha256`.
 | `src\Still.cs` | The still wallpaper |
 | `src\Updater.cs` | Updates from GitHub Releases |
 | `src\SettingsWindow.xaml`, `src\SettingsWindow.cs` | The settings window (WPF) |
+| `src\Setup.cs` | Setup, and taking over from a copy already installed |
+| `src\Lemi.cs`, `src\LemiWindow.xaml`, `src\LemiWindow.cs` | Lemì, drawn in vectors with its animations, and the window it talks from |
 | `src\Settings.cs` | Settings, paths, the log |
 | `sky\` | The sky itself: `index.html`, `sky.js` (WebGL2), `planet.svg` |
 | `tools\make-art.ps1` | Draws the pictures in `assets\` from the sky itself: the icon, the banner, the animated preview, and the sky put on the screens of the desk pictures (the desks are AI-generated pictures with green screens; the skies on them are the real thing) |
